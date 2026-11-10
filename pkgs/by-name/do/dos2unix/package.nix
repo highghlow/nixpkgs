@@ -8,7 +8,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "dos2unix";
-  version = "7.5.5";
+  version = "7.5.7";
 
   src = fetchurl {
     urls = [
