@@ -209,15 +209,20 @@ let
     bintools = bintools-bootstrap-unwrapped;
   };
 
-  lcc-bootstrap = wrapCCWith {
+  lcc-bootstrap = (wrapCCWith {
     cc = lcc-base;
     bintools = bintools-bootstrap;
     libc = lcc-libs-bin;
 
     extraBuildCommands = ''
       echo "-B ${bintools-bootstrap}/bin/e2k-unknown-linux-gnu-" >> $out/nix-support/cc-cflags
+
+      wrapProgram $out/bin/e2k-unknown-linux-gnu-cpp \
+        --add-flags -E
     '';
-  };
+  }).overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ makeWrapper ];
+  });
 
   lcc-libs = stdenv.mkDerivation {
     pname = "mcst-lcc-libs";
@@ -295,19 +300,18 @@ let
     bintools = bintools-unwrapped;
   };
 
-  lcc = wrapCCWith {
+  lcc = (wrapCCWith {
     inherit bintools libc;
     cc = lcc-unwrapped;
     extraBuildCommands = ''
       echo "-B ${bintools}/bin/e2k-unknown-linux-gnu-" >> $out/nix-support/cc-cflags
+
+      wrapProgram $out/bin/e2k-unknown-linux-gnu-cpp \
+        --add-flags -E
     '';
-    /*nixSupport = {
-      cc-cflags = [
-        "-idirafter"
-        "${}/include2"
-      ];
-    };*/
-  };
+  }).overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ makeWrapper ];
+  });
 in
   { inherit lcc-base bintools-unwrapped lcc-libs-bin
             bintools-bootstrap lcc-bootstrap
